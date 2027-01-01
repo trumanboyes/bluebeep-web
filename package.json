@@ -2,8 +2,8 @@
   "name": "bluebeep-web",
   "private": true,
   "type": "module",
-  "description": "Educational web tribute to BlueBEEP (SS5 / MF and DTMF tone simulator).",
+  "description": "Educational DOS-style web tribute to BlueBEEP 1.00 by Stefan Scheytt.",
   "scripts": {
-    "test": "node --test tests/tones.test.js"
+    "test": "node --test tests/tones.test.js tests/phoneword.test.js"
   }
 }

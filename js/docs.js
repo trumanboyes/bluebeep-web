@@ -1,0 +1,87 @@
+'use strict';
+
+export const DOC_TOPICS = Object.freeze([
+  {
+    id: 'welcome',
+    title: 'Welcome',
+    lines: [
+      'BlueBEEP web rebuild',
+      '',
+      'This is an independent browser tribute to BlueBEEP 1.00, the DOS program written by Stefan Scheytt, known as Onkel Dittmeyer, between 1993 and 1995.',
+      '',
+      'The original was a text-mode dialer with a hand-built menu system, mouse support, and a distinctive ANSI logo. This rebuild recreates that interface as a local exhibit.',
+      '',
+      'No original Pascal source was copied into this project. All credit for the original program belongs to Scheytt.',
+    ],
+  },
+  {
+    id: 'history',
+    title: 'History',
+    lines: [
+      'SS5 and the end of in-band signaling',
+      '',
+      'CCITT Signaling System No. 5 used pairs of tones to pass routing information between international switches. A 2600 Hz supervisory tone was also used on some trunks to mark an idle circuit.',
+      '',
+      'Those networks were later replaced by digital signaling. Modern telephone systems are not controlled by playing these tones into a speaker or handset.',
+      '',
+      'BlueBEEP circulated on bulletin boards in the 1990s and became widely known in that era of DOS utilities. The final public source release was dated 1 April 1995.',
+    ],
+  },
+  {
+    id: 'using',
+    title: 'Using this rebuild',
+    lines: [
+      'Main menu',
+      '',
+      '  S  Setup     colors, keypad, phone book',
+      '  T  Tools     phone book files and Flight Through Space',
+      '  P  Exhibit   Action Mode, tone reference, PhoneWord',
+      '  I  Info      this documentation',
+      '  Q  Quit      leave the exhibit',
+      '',
+      'Arrow keys move, Enter selects, Esc or right-click backs up. Letter keys jump to a menu item by its first character.',
+      '',
+      'Action Mode is a silent keypad. It does not generate telephone tones, place calls, or connect to any telephone line.',
+    ],
+  },
+  {
+    id: 'tones',
+    title: 'Silent keypad',
+    lines: [
+      'No audio tones',
+      '',
+      'This rebuild does not generate telephone signaling tones or any other keypad audio.',
+      '',
+      'Action Mode lights the pressed key and records the digit on screen. The key list shows signal and keypad names only.',
+      '',
+      'Nothing is sent to a speaker, handset, or telephone line.',
+    ],
+  },
+  {
+    id: 'omitted',
+    title: 'Omitted functions',
+    lines: [
+      'The original program included functions meant to interact with live telephone equipment: scanning, payphone coin signaling, calling-card tools, modem control, and hardware line interfaces.',
+      '',
+      'Those functions are not present in this rebuild. Menu entries for them explain that they were left out.',
+      '',
+      'This page is a historical interface study, not a tool for operating a telephone network.',
+    ],
+  },
+  {
+    id: 'credits',
+    title: 'Credits',
+    lines: [
+      'Original BlueBEEP',
+      '  Stefan Scheytt ("Onkel Dittmeyer"), Hamburg',
+      '  ANSI art: Onkel Dittmeyer, ACiD Productions',
+      '',
+      'This web rebuild',
+      '  Tribute released under The Unlicense.',
+      '  VGA font: Px437 IBM VGA 8x16 by VileR.',
+      '  Font license: CC BY-SA 4.0.',
+      '',
+      'Released as a historical and educational exhibit.',
+    ],
+  },
+]);
