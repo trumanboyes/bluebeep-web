@@ -3,193 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Educational web tribute to BlueBEEP: an SS5 / MF and DTMF tone simulator with a retro CRT interface.">
-  <meta name="theme-color" content="#000d00">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000d00'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-size='11' fill='%2300ff41' font-family='monospace'%3EB%3C/text%3E%3C/svg%3E">
-  <title>BlueBEEP v2.1 — Blue Box Simulator</title>
+  <meta name="description" content="Educational DOS-style web tribute to BlueBEEP 1.00, the 1995 text-mode program by Stefan Scheytt.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-size='11' fill='%2355ff55' font-family='monospace'%3EB%3C/text%3E%3C/svg%3E">
+  <title>BlueBEEP 1.00 — DOS exhibit</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="crt">
-    <div id="scanlines" aria-hidden="true"></div>
-    <div id="screen">
-
-      <div id="boot-screen">
-        <pre id="boot-text" aria-live="polite"></pre>
-      </div>
-
-      <div id="main-screen" class="hidden">
-        <header id="title-bar">
-          <div class="title-rule" aria-hidden="true">╔══════════════════════════════════════════════════════════════╗</div>
-          <h1 class="title-mid">BlueBEEP v2.1  ─  Blue Box Simulator  ─  Educational Only</h1>
-          <div class="title-rule" aria-hidden="true">╚══════════════════════════════════════════════════════════════╝</div>
-        </header>
-
-        <div id="layout">
-          <div id="left-panel">
-
-            <section class="panel-box">
-              <h2 class="panel-title">[ TRUNK SEIZURE ]</h2>
-              <div id="seizure-section">
-                <div class="freq-display">
-                  <span class="label">Freq:</span>
-                  <span id="seizure-freq" class="value">2600 Hz</span>
-                  <span class="label">Level:</span>
-                  <span id="seizure-level" class="value">─── OFF</span>
-                </div>
-                <button type="button" id="btn-2600" class="big-btn" aria-pressed="false">
-                  ▶ SEND 2600 Hz TONE
-                </button>
-                <div class="vol-row">
-                  <label for="volume">Vol</label>
-                  <input id="volume" type="range" min="0" max="100" value="35" aria-label="Output volume">
-                  <span id="volume-value">35%</span>
-                </div>
-                <p class="hint">Toggle 2600 Hz (Space). Simulated seizure tone only.</p>
-              </div>
-            </section>
-
-            <section class="panel-box">
-              <h2 class="panel-title">[ MF DIALER — SS5 SIGNALING ]</h2>
-              <div id="mf-pad" role="group" aria-label="SS5 multi-frequency keys">
-                <div class="pad-row">
-                  <button type="button" class="mf-btn" data-mf="KP" title="Key Pulse — K">KP</button>
-                  <button type="button" class="mf-btn" data-mf="KP2" title="Key Pulse 2 — L">KP2</button>
-                  <button type="button" class="mf-btn" data-mf="ST" title="Start — T">ST</button>
-                  <button type="button" class="mf-btn" data-mf="STP" title="ST prime — Y">ST'</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="mf-btn digit" data-mf="1">1</button>
-                  <button type="button" class="mf-btn digit" data-mf="2">2</button>
-                  <button type="button" class="mf-btn digit" data-mf="3">3</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="mf-btn digit" data-mf="4">4</button>
-                  <button type="button" class="mf-btn digit" data-mf="5">5</button>
-                  <button type="button" class="mf-btn digit" data-mf="6">6</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="mf-btn digit" data-mf="7">7</button>
-                  <button type="button" class="mf-btn digit" data-mf="8">8</button>
-                  <button type="button" class="mf-btn digit" data-mf="9">9</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="mf-btn digit" data-mf="0">0</button>
-                  <button type="button" class="mf-btn" data-mf="11" title="Code 11 — U">C11</button>
-                  <button type="button" class="mf-btn" data-mf="12" title="Code 12 — I">C12</button>
-                </div>
-              </div>
-              <div class="seq-row">
-                <input id="mf-sequence" type="text" spellcheck="false" autocomplete="off"
-                       placeholder="KP 011 ST" aria-label="MF pulse sequence">
-                <button type="button" id="btn-pulse">PULSE</button>
-              </div>
-            </section>
-
-            <section class="panel-box">
-              <h2 class="panel-title">[ DTMF REFERENCE ]</h2>
-              <div id="dtmf-pad" role="group" aria-label="DTMF keypad">
-                <div class="pad-row">
-                  <button type="button" class="dtmf-btn" data-dtmf="1">1</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="2">2</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="3">3</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="A">A</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="dtmf-btn" data-dtmf="4">4</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="5">5</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="6">6</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="B">B</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="dtmf-btn" data-dtmf="7">7</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="8">8</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="9">9</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="C">C</button>
-                </div>
-                <div class="pad-row">
-                  <button type="button" class="dtmf-btn" data-dtmf="*">*</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="0">0</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="#">#</button>
-                  <button type="button" class="dtmf-btn" data-dtmf="D">D</button>
-                </div>
-              </div>
-              <p class="hint">Hold a DTMF key to sustain the pair.</p>
-            </section>
-
-          </div>
-
-          <div id="right-panel">
-
-            <section class="panel-box" id="scope-box">
-              <h2 class="panel-title">[ OSCILLOSCOPE ]</h2>
-              <canvas id="scope" width="380" height="120" aria-hidden="true"></canvas>
-            </section>
-
-            <section class="panel-box" id="freq-box">
-              <h2 class="panel-title">[ FREQUENCY MONITOR ]</h2>
-              <div id="freq-monitor">
-                <div class="freq-row">
-                  <span class="flabel">ACTIVE TONES:</span>
-                  <span id="active-tones" class="fvalue">─ NONE ─</span>
-                </div>
-                <div class="freq-row">
-                  <span class="flabel">SIGNAL TYPE:</span>
-                  <span id="signal-type" class="fvalue">─ IDLE ─</span>
-                </div>
-                <div class="freq-row">
-                  <span class="flabel">DURATION:</span>
-                  <span id="signal-duration" class="fvalue">0 ms</span>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel-box" id="log-box">
-              <div class="log-head">
-                <h2 class="panel-title">[ SIGNAL LOG ]</h2>
-                <button type="button" id="btn-clear-log">CLEAR</button>
-              </div>
-              <div id="signal-log" role="log" aria-live="polite" aria-relevant="additions"></div>
-            </section>
-
-            <section class="panel-box" id="info-box">
-              <h2 class="panel-title">[ INFO — SS5 SYSTEM ]</h2>
-              <div id="info-content">
-                <p>SS5 (CCITT Signaling System No. 5) used Multi-Frequency
-                tones to route international calls. A 2600 Hz tone placed
-                on an idle trunk caused switches to believe the line was
-                on-hook, granting control to the caller.</p>
-                <p>BlueBEEP (1993–1995) was written in Pascal by
-                <strong>Stefan Scheytt</strong> (alias "Onkel Dittmeyer").
-                This web reimplementation is an independent tribute —
-                no original code was reused. SS5 has since been fully
-                replaced by digital signaling.</p>
-                <p class="credit">Original author: Stefan Scheytt
-                ("Onkel Dittmeyer") — all credit for the concept and
-                the original BlueBEEP program belongs to him.</p>
-                <p class="warn">⚠ This simulator generates tones for
-                educational/historical purposes only. Modern telephone
-                networks are not affected.</p>
-                <p class="unlicense">This web reimplementation is released
-                to the public domain under The Unlicense — no rights reserved.</p>
-              </div>
-            </section>
-
-          </div>
-        </div>
-
-        <footer id="status-bar">
-          <span id="status-left" aria-live="polite">Ready. Click a button to generate tones.</span>
-          <span class="status-tools">
-            <button type="button" id="key-mode" aria-pressed="false" title="Toggle keyboard mapping">KEYS: MF</button>
-            <span id="status-right">Tribute to Stefan Scheytt's BlueBEEP (1993–1995) — Public Domain</span>
-          </span>
-        </footer>
-      </div>
-
-    </div>
-  </div>
-
+  <main id="stage">
+    <canvas id="vga" width="640" height="400" aria-label="BlueBEEP DOS text screen"></canvas>
+    <label class="type-row" for="type-line">Type
+      <input id="type-line" type="text" autocomplete="off" spellcheck="false" aria-label="Type into the exhibit">
+    </label>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+  </main>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
