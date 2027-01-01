@@ -2,7 +2,7 @@
 
 Independent browser rebuild of the DOS text-mode interface of **BlueBEEP 1.00** (1993–1995) by Stefan Scheytt ("Onkel Dittmeyer").
 
-This is a historical and educational exhibit. It draws an 80×25 VGA-style screen, recreates the original menu layout, and plays tones only through the local browser speakers. It does not place calls, talk to a modem, or connect to a telephone line.
+This is a historical and educational exhibit. It draws an 80×25 VGA-style screen and recreates the original menu layout. It does not generate telephone tones, place calls, talk to a modem, or connect to a telephone line.
 
 No original Pascal source was reused. All credit for the original program belongs to Stefan Scheytt.
 
@@ -21,7 +21,7 @@ Then visit `http://127.0.0.1:8000`.
 - `S` Setup, `T` Tools, `E` Exhibit, `I` Info, `Q` Quit
 - Arrow keys, Enter, Esc
 - Right-click works like Esc
-- Action Mode: keypad digits play local DTMF tones; Enter plays the current number locally
+- Action Mode: keypad digits light on screen; no tones are generated
 
 ## Omitted from the original
 

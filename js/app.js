@@ -1,16 +1,17 @@
 'use strict';
 
-import { BlueBEEPAudio } from './audio.js';
 import { DOC_TOPICS } from './docs.js';
 import { findWords, letterGroups, wordToDigits } from './phoneword.js';
-import { DTMF_MAP, MF_TONES, SEIZURE_HZ, formatFreqs } from './tones.js';
 import { PALETTES, VgaScreen, attr } from './vga.js';
+
+const KEYPAD_KEYS = Object.freeze(['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#']);
+const SIGNAL_KEYS = Object.freeze(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '11', '12', 'KP', 'KP2', 'ST', 'STP']);
 
 const STORAGE_KEY = 'bluebeep-web-exhibit-v1';
 const MAIN_ITEMS = [
-  { key: 'S', label: ' ~S~etup         ', info: 'Set up colors, keypad, volume, and the phone book' },
+  { key: 'S', label: ' ~S~etup         ', info: 'Set up colors, keypad, and the phone book' },
   { key: 'T', label: ' ~T~ools         ', info: 'Phone book files and Flight Through Space' },
-  { key: 'P', label: ' ~E~xhibit       ', info: 'Local tone exhibit: Action Mode, frequency tester, PhoneWord' },
+  { key: 'P', label: ' ~E~xhibit       ', info: 'Silent exhibit: Action Mode, key list, PhoneWord' },
   { key: 'I', label: ' ~I~nfo          ', info: 'Information about BlueBEEP' },
   { key: 'Q', label: ' ~Q~uit       ', info: 'Leave BlueBEEP' },
 ];
@@ -18,7 +19,7 @@ const MAIN_ITEMS = [
 const SETUP_ITEMS = [
   { id: 'book', label: 'Edit Phone Book', info: 'Add, edit, or delete local phone book entries' },
   { id: 'colors', label: 'Colors', info: 'Change the colors and the way BlueBEEP looks to you' },
-  { id: 'other', label: 'Other options', info: 'Volume, keypad layout, and time zone' },
+  { id: 'other', label: 'Other options', info: 'Keypad layout and time zone' },
   { id: 'omitted-sets', label: 'Edit Dial Sets', info: 'Historical dial-set editor — not included', omitted: true },
   { id: 'omitted-trunks', label: 'Edit Trunks', info: 'Historical trunk editor — not included', omitted: true },
   { id: 'omitted-hw', label: 'Hardware / Modem', info: 'Line hardware and modem setup — not included', omitted: true },
@@ -33,8 +34,8 @@ const TOOL_ITEMS = [
 ];
 
 const EXHIBIT_ITEMS = [
-  { id: 'action', label: 'Action Mode', info: 'Local keypad and phone book. Speakers only; no calls are placed' },
-  { id: 'freq', label: 'FreqTester', info: 'Play historical reference tones in this browser' },
+  { id: 'action', label: 'Action Mode', info: 'Silent keypad and phone book. No tones are generated' },
+  { id: 'freq', label: 'Key list', info: 'Browse keypad and signaling key names. No tones are generated' },
   { id: 'phoneword', label: 'PhoneWord', info: 'TouchTone character and number finder' },
   { id: 'omitted-scan', label: 'Scanner', info: 'Historical scanner — not included', omitted: true },
   { id: 'omitted-red', label: 'Red Box', info: 'Historical payphone function — not included', omitted: true },
@@ -48,21 +49,8 @@ const INFO_ITEMS = [
 ];
 
 const FREQ_ITEMS = [
-  { id: '2600', label: '2600 Hz reference', freqs: [SEIZURE_HZ], kind: 'seizure' },
-  ...Object.entries(MF_TONES).map(([key, freqs]) => ({
-    id: `mf-${key}`,
-    label: `SS5 ${key.padEnd(3, ' ')}  ${formatFreqs(freqs)}`,
-    freqs,
-    kind: 'mf',
-    key,
-  })),
-  ...Object.entries(DTMF_MAP).map(([key, freqs]) => ({
-    id: `dtmf-${key}`,
-    label: `DTMF ${key}    ${formatFreqs(freqs)}`,
-    freqs,
-    kind: 'dtmf',
-    key,
-  })),
+  ...SIGNAL_KEYS.map((key) => ({ id: `sig-${key}`, label: `Signal key ${key}`, key })),
+  ...KEYPAD_KEYS.map((key) => ({ id: `key-${key}`, label: `Keypad key ${key}`, key })),
 ];
 
 const DEFAULT_BOOK = [
@@ -74,13 +62,10 @@ const DEFAULT_BOOK = [
 const canvas = document.getElementById('vga');
 const srStatus = document.getElementById('sr-status');
 const screen = new VgaScreen(canvas);
-const audio = new BlueBEEPAudio();
-
 const state = {
   phase: 'boot',
   bootLine: 0,
   palette: 'green',
-  volume: 35,
   flipKeypad: true,
   timeZone: 0,
   book: DEFAULT_BOOK.map((row) => ({ ...row })),
@@ -114,7 +99,6 @@ function setStatus(text) {
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     palette: state.palette,
-    volume: state.volume,
     flipKeypad: state.flipKeypad,
     timeZone: state.timeZone,
     book: state.book,
@@ -126,7 +110,6 @@ function load() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!raw) return;
     if (PALETTES[raw.palette]) state.palette = raw.palette;
-    if (Number.isFinite(raw.volume)) state.volume = Math.min(100, Math.max(0, raw.volume));
     if (typeof raw.flipKeypad === 'boolean') state.flipKeypad = raw.flipKeypad;
     if (Number.isFinite(raw.timeZone)) state.timeZone = raw.timeZone;
     if (Array.isArray(raw.book) && raw.book.length) {
@@ -197,7 +180,7 @@ function drawLogo() {
   });
   screen.center(12, 'BlueBEEP! v1.00', attr(p.title, p.desktop));
   screen.center(13, 'Tribute to Stefan Scheytt (Onkel Dittmeyer)', attr(p.normal, p.desktop));
-  screen.center(14, 'DOS interface exhibit   local tones only', attr(p.dim, p.desktop));
+  screen.center(14, 'DOS interface exhibit   no audio tones', attr(p.dim, p.desktop));
   screen.center(16, 'Released reference: Saturday, April 1st, 1995', attr(p.normal, p.desktop));
   screen.center(18, 'Educational rebuild, no original source reused', attr(p.dim, p.desktop));
 }
@@ -264,7 +247,7 @@ function drawAction() {
   const p = pal();
   paintDesktop();
   screen.box(1, 1, 80, 3, attr(p.winBorder, p.desktop), { shadow: false, fillAttr: attr(p.desktop, p.desktop) });
-  screen.write(3, 2, 'Action Mode  —  local speakers only', attr(p.title, p.desktop));
+  screen.write(3, 2, 'Action Mode  —  silent keypad', attr(p.title, p.desktop));
   screen.write(52, 2, clockText(), attr(p.high, p.desktop));
 
   screen.box(2, 4, 46, 20, attr(p.winBorder, p.desktop), { shadow: false, fillAttr: attr(p.desktop, p.desktop) });
@@ -297,7 +280,7 @@ function drawAction() {
 
   const entry = currentBook();
   screen.write(51, 18, (state.actionNumber || entry.number || '').slice(0, 24), attr(p.title, p.desktop));
-  drawInfo(state.status || '0-9 tones  Enter play number  Up/Dn select  Alt-W world time  Esc menu');
+  drawInfo(state.status || '0-9 keys  Enter show number  Up/Dn select  Alt-W world time  Esc menu');
 }
 
 function wrapLines(lines, width) {
@@ -329,7 +312,7 @@ function drawFreq() {
   const p = pal();
   paintDesktop();
   screen.box(1, 1, 80, 24, attr(p.winBorder, p.desktop), { shadow: false, fillAttr: attr(p.desktop, p.desktop) });
-  screen.write(3, 1, ' FreqTester — browser speakers only ', attr(p.winTitle, p.desktop));
+  screen.write(3, 1, ' Key list — no tones generated ', attr(p.winTitle, p.desktop));
   const visible = 20;
   if (state.freqIndex < state.freqScroll) state.freqScroll = state.freqIndex;
   if (state.freqIndex >= state.freqScroll + visible) state.freqScroll = state.freqIndex - visible + 1;
@@ -339,7 +322,7 @@ function drawFreq() {
     const selected = state.freqScroll + i === state.freqIndex;
     screen.write(4, 3 + i, item.label.padEnd(50, ' '), selected ? p.winHi : attr(p.normal, p.desktop));
   }
-  drawInfo(state.status || 'Enter play selected tone   Esc returns to the exhibit menu');
+  drawInfo(state.status || 'Enter shows the selected key   Esc returns to the exhibit menu');
 }
 
 function drawPhoneWord() {
@@ -411,7 +394,7 @@ function drawBoot() {
     'Loading display',
     'Loading configuration',
     'Loading phone book',
-    'Initializing audio',
+    'Tone output disabled',
     'Initialisation Complete',
     '',
     'Press any key or click to continue...',
@@ -483,56 +466,33 @@ function omittedDialog(label) {
   showDialog('Not included', [
     `${label} belonged to the original DOS program.`,
     'This rebuild leaves that function out.',
-    'The exhibit plays local tones only.',
+    'This exhibit does not generate audio tones.',
     '',
     'Press Esc or Enter to close.',
   ]);
 }
 
-async function readyAudio() {
-  try {
-    await audio.ensureContext();
-    audio.setVolume(state.volume / 100);
-    return true;
-  } catch (err) {
-    setStatus(`Audio unavailable: ${err.message}`);
-    return false;
-  }
+function isKeypadKey(key) {
+  return KEYPAD_KEYS.includes(key);
 }
 
-async function playDtmf(key, hold = false) {
-  if (!(await readyAudio())) return;
+function playDtmf(key) {
   state.actionLit = key;
-  audio.playDTMF(key, { hold });
-  setStatus(`DTMF ${key}: ${formatFreqs(DTMF_MAP[key])}`);
+  setStatus(`Key ${key}. No tone generated.`);
   render();
-  if (!hold) {
-    window.setTimeout(() => {
-      if (state.actionLit === key) state.actionLit = '';
-      render();
-    }, 160);
-  }
+  window.setTimeout(() => {
+    if (state.actionLit === key) state.actionLit = '';
+    render();
+  }, 160);
 }
 
-async function playNumber(number) {
-  const keys = String(number).split('').filter((ch) => DTMF_MAP[ch]);
+function playNumber(number) {
+  const keys = String(number).split('').filter((ch) => isKeypadKey(ch));
   if (!keys.length) {
     setStatus('No keypad digits in the current number.');
     return;
   }
-  if (!(await readyAudio())) return;
-  setStatus(`Playing ${keys.join('')} locally...`);
-  for (const key of keys) {
-    if (state.phase !== 'action') break;
-    await playDtmf(key, false);
-    await wait(180);
-  }
-  setStatus('Local playback finished. No call was placed.');
-  render();
-}
-
-function wait(ms) {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
+  setStatus(`Number ${keys.join('')}. No tones generated.`);
 }
 
 function openMainItem(index) {
@@ -565,7 +525,6 @@ function activateMenuItem(item) {
   }
   if (item.id === 'other') {
     openMenu('other', 20, 6, [
-      { id: 'volume', label: `Volume: ${state.volume}%`, info: 'Left/Right or Enter to change speaker volume' },
       { id: 'flip', label: `Flip Keypad: ${state.flipKeypad ? 'ON' : 'OFF'}`, info: 'Telephone layout when ON, calculator layout when OFF' },
       { id: 'zone', label: `Time Zone offset: ${state.timeZone}`, info: 'Hours added to UTC for the Action Mode clock' },
     ]);
@@ -576,11 +535,11 @@ function activateMenuItem(item) {
   if (item.id === 'action') {
     state.phase = 'action';
     state.actionNumber = currentBook().number;
-    setStatus('Action Mode. Local tones only.');
+    setStatus('Action Mode. Silent keypad; no tones generated.');
   }
   if (item.id === 'freq') {
     state.phase = 'freq';
-    setStatus('Enter play selected tone   Esc returns to the exhibit menu');
+    setStatus('Enter shows the selected key   Esc returns to the exhibit menu');
   }
   if (item.id === 'phoneword') {
     state.phase = 'phoneword';
@@ -701,16 +660,11 @@ function handleMenuKey(event) {
   }
   if (menu.kind === 'other' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Enter')) {
     const item = menu.items[menu.index];
-    if (item.id === 'volume') {
-      state.volume = Math.min(100, Math.max(0, state.volume + (event.key === 'ArrowLeft' ? -5 : 5)));
-      audio.setVolume(state.volume / 100);
-    }
     if (item.id === 'flip' && event.key === 'Enter') state.flipKeypad = !state.flipKeypad;
     if (item.id === 'zone') state.timeZone += event.key === 'ArrowLeft' ? -1 : 1;
     save();
-    menu.items[0].label = `Volume: ${state.volume}%`;
-    menu.items[1].label = `Flip Keypad: ${state.flipKeypad ? 'ON' : 'OFF'}`;
-    menu.items[2].label = `Time Zone offset: ${state.timeZone}`;
+    menu.items[0].label = `Flip Keypad: ${state.flipKeypad ? 'ON' : 'OFF'}`;
+    menu.items[1].label = `Time Zone offset: ${state.timeZone}`;
   }
   if (state.menu) setStatus(state.menu.items[state.menu.index].info);
 }
@@ -738,7 +692,6 @@ function onKey(event) {
     event.preventDefault();
     if (state.phase === 'boot') state.phase = 'splash';
     else state.phase = 'main';
-    readyAudio();
     render();
     return;
   }
@@ -768,7 +721,6 @@ function onKey(event) {
 
   if (state.phase === 'action') {
     if (event.key === 'Escape') {
-      audio.stop();
       state.phase = 'main';
       openMainItem(2);
     } else if (event.key === 'ArrowDown') {
@@ -781,10 +733,10 @@ function onKey(event) {
       playNumber(state.actionNumber || currentBook().number);
     } else if (event.altKey && event.key.toLowerCase() === 'w') {
       showDialog('World Time', [`UTC${state.timeZone >= 0 ? '+' : ''}${state.timeZone}`, clockText(), '', 'Esc close']);
-    } else if (DTMF_MAP[event.key]) {
+    } else if (isKeypadKey(event.key)) {
       event.preventDefault();
       state.actionNumber += event.key;
-      playDtmf(event.key, false);
+      playDtmf(event.key);
     } else if (event.key === 'Backspace') {
       state.actionNumber = state.actionNumber.slice(0, -1);
     }
@@ -795,7 +747,6 @@ function onKey(event) {
   if (state.phase === 'freq') {
     event.preventDefault();
     if (event.key === 'Escape') {
-      audio.stop();
       state.phase = 'main';
       openMainItem(2);
     }
@@ -871,20 +822,8 @@ function onKey(event) {
   }
 }
 
-async function playFreq(item) {
-  if (!(await readyAudio())) {
-    render();
-    return;
-  }
-  if (item.kind === 'seizure') {
-    audio.stop();
-    audio.toggle2600();
-    window.setTimeout(() => {
-      if (audio.isSeizure) audio.stop();
-    }, 700);
-  } else if (item.kind === 'mf') audio.playMFBurst(item.key);
-  else audio.playDTMF(item.key);
-  setStatus(item.label.trim());
+function playFreq(item) {
+  setStatus(`${item.label}. No tone generated.`);
   render();
 }
 
@@ -944,7 +883,7 @@ function onPointer(event) {
         const y = 7 + r * 3;
         if (cell.y === y && cell.x >= x && cell.x <= x + 4) {
           state.actionNumber += key;
-          playDtmf(key, false);
+          playDtmf(key);
         }
       });
     });
@@ -970,7 +909,6 @@ function onPointer(event) {
 
 async function boot() {
   load();
-  audio.setVolume(state.volume / 100);
   await screen.loadFont();
   screen.resize();
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1006,7 +944,7 @@ window.addEventListener('keydown', (event) => {
   onKey(event);
 });
 window.addEventListener('keyup', (event) => {
-  if (state.phase === 'action' && DTMF_MAP[event.key]) {
+  if (state.phase === 'action' && isKeypadKey(event.key)) {
     state.actionLit = '';
     render();
   }
